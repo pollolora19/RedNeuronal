@@ -1,0 +1,101 @@
+# Advanced Time Series Forecasting Configuration
+# ================================================
+
+# Data Configuration
+data:
+  window_size: 40              # Lookback period (timesteps)
+  num_days: 1200               # Historical data length
+  val_ratio: 0.15              # Validation set proportion
+  test_ratio: 0.15             # Test set proportion
+  scaler_type: "robust"        # Scaler: 'standard' or 'robust'
+  add_features: true           # Engineer additional features
+  stride: 1                    # Sliding window stride
+  volatility: 0.012            # Synthetic data volatility
+
+# Model Architecture
+model:
+  architecture: "hybrid"       # Options: 'hybrid', 'lstm', 'gru', 'dense'
+  use_bidirectional: true      # Use bidirectional layers
+  regularization:
+    l2: 0.001                  # L2 regularization factor
+    dropout_rates: [0.35, 0.25, 0.20]  # Dropout rates per layer
+  
+  # Layer configurations
+  layers:
+    lstm_units: [96, 64]       # LSTM layer sizes
+    gru_units: [64]            # GRU layer sizes
+    dense_units: [48, 24]      # Dense layer sizes
+    
+  optimizer:
+    name: "adam"
+    learning_rate: 0.001
+    beta_1: 0.9
+    beta_2: 0.999
+    epsilon: 1.0e-07
+  
+  loss: "huber"                # Loss function: 'huber', 'mse', 'mae'
+  metrics: ["mae", "mse"]
+
+# Training Configuration
+training:
+  epochs: 100                  # Maximum epochs
+  batch_size: 64               # Training batch size
+  verbose: 1                   # Training verbosity (0, 1, 2)
+  
+  # Callbacks
+  callbacks:
+    early_stopping:
+      enabled: true
+      monitor: "val_loss"
+      patience: 15
+      restore_best_weights: true
+    
+    model_checkpoint:
+      enabled: true
+      monitor: "val_loss"
+      save_best_only: true
+      filepath: "models/checkpoints/best_model.h5"
+    
+    reduce_lr:
+      enabled: true
+      monitor: "val_loss"
+      factor: 0.5
+      patience: 7
+      min_lr: 1.0e-07
+    
+    tensorboard:
+      enabled: false
+      log_dir: "logs/fit"
+
+# Prediction Configuration
+prediction:
+  multi_step_horizon: 10       # Steps ahead for multi-step forecast
+  confidence_interval: 0.95    # Confidence level for intervals
+  
+# Paths
+paths:
+  models: "models"
+  checkpoints: "models/checkpoints"
+  logs: "logs"
+  outputs: "outputs"
+  data_cache: "data/cache"
+
+# Visualization
+visualization:
+  save_figures: true
+  figure_format: "png"
+  dpi: 300
+  style: "darkgrid"
+  
+# Logging
+logging:
+  level: "INFO"                # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+
+# Quick Mode (for testing)
+quick_mode:
+  enabled: false
+  epochs: 10
+  num_days: 400
+  batch_size: 32
